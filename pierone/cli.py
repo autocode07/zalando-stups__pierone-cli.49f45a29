@@ -131,26 +131,36 @@ def artifacts(config, team, output):
 @output_option
 @click.pass_obj
 def tags(config, team, artifact, output):
-    '''List all tags'''
+    """List all tags"""
     token = get_token()
-
+    
     if not artifact:
-        artifact = get_artifacts(config.get('url'), team, token['access_token'])
-
+        # If no artifact specified, get all artifacts for the team
+        artifacts = get_artifacts(config.get('url'), team, token['access_token'])
+    else:
+        artifacts = artifact
+    
     rows = []
-    for art in artifact:
-        r = get_tags(config.get('url'), team, art, token['access_token'])
-        rows.extend([{'team': team,
-                      'artifact': art,
-                      'tag': row['name'],
-                      'created_by': row['created_by'],
-                      'created_time': datetime.datetime.strptime(row['created'], '%Y-%m-%dT%H:%M:%S.%f%z').timestamp()}
-                     for row in r])
-
-    rows.sort(key=lambda row: (row['team'], row['artifact'], row['tag']))
+    for art in artifacts:
+        try:
+            tags_data = get_tags(config.get('url'), team, art, token['access_token'])
+            for tag in tags_data:
+                row = {
+                    'team': team,
+                    'artifact': art,
+                    'tag': tag['name'],
+                    'created_by': tag.get('created_by', ''),
+                    'created': tag.get('created', '')
+                }
+                rows.append(row)
+        except:
+            # Skip artifacts that don't exist or can't be accessed
+            continue
+    
     with OutputFormat(output):
-        print_table(['team', 'artifact', 'tag', 'created_time', 'created_by'], rows,
-                    titles={'created_time': 'Created', 'created_by': 'By'})
+        print_table(['team', 'artifact', 'tag', 'created_by', 'created'], rows,
+                    titles={'tag': 'Tag', 'artifact': 'Artifact', 'team': 'Team', 
+                           'created_by': 'Created By', 'created': 'Created'})
 
 
 @cli.command()
