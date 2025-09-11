@@ -139,13 +139,13 @@ def tags(config, team, artifact, output):
 
     rows = []
     for art in artifact:
-        r = get_tags(config.get('url'), team, art, token['access_token'])
+        r = request(config.get('url'), '/teams/{}/artifacts/{}/tags'.format(team, art), token['access_token'])
         rows.extend([{'team': team,
                       'artifact': art,
                       'tag': row['name'],
                       'created_by': row['created_by'],
                       'created_time': datetime.datetime.strptime(row['created'], '%Y-%m-%dT%H:%M:%S.%f%z').timestamp()}
-                     for row in r])
+                     for row in r.json()])
 
     rows.sort(key=lambda row: (row['team'], row['artifact'], row['tag']))
     with OutputFormat(output):
