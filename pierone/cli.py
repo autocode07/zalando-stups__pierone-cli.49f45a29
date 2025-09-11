@@ -60,19 +60,6 @@ def login(obj, url, realm, name, user, password):
     url = url or config.get('url')
     user = user or os.getenv('USER')
 
-    while not url:
-        url = click.prompt('Please enter the Pier One URL')
-        if not url.startswith('http'):
-            url = 'https://{}'.format(url)
-
-        try:
-            requests.get(url, timeout=5)
-        except:
-            error('Could not reach {}'.format(url))
-            url = None
-
-        config['url'] = url
-
     os.makedirs(CONFIG_DIR_PATH, exist_ok=True)
     with open(CONFIG_FILE_PATH, 'w') as fd:
         yaml.dump(config, fd)
