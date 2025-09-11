@@ -136,8 +136,6 @@ def tags(config, team, artifact, output):
 
     if not artifact:
         artifact = get_artifacts(config.get('url'), team, token['access_token'])
-
-    rows = []
     for art in artifact:
         r = get_tags(config.get('url'), team, art, token['access_token'])
         rows.extend([{'team': team,
