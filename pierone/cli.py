@@ -92,13 +92,15 @@ def get_token():
 @output_option
 @click.pass_obj
 def teams(config, output):
-    '''List all teams having artifacts in Pier One'''
+    """List all teams having artifacts in Pier One"""
     token = get_token()
-
+    
     r = request(config.get('url'), '/teams', token['access_token'])
-    rows = [{'name': name} for name in sorted(r.json())]
+    teams_data = r.json()
+    
+    rows = [{'name': team} for team in sorted(teams_data)]
     with OutputFormat(output):
-        print_table(['name'], rows)
+        print_table(['name'], rows, titles={'name': 'Team'})
 
 
 def get_artifacts(url, team, access_token):
