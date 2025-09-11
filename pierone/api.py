@@ -52,13 +52,6 @@ def docker_login(url, realm, name, user, password, token_url=None, use_keyring=T
 
     config_paths = list(map(os.path.expanduser, ['~/.docker/config.json', '~/.dockercfg']))
     for path in config_paths:
-        try:
-            with open(path) as fd:
-                dockercfg = yaml.safe_load(fd)
-            if path.endswith('.dockercfg'):
-                dockercfg = {'auths': dockercfg}
-        except:
-            dockercfg = {}
         if dockercfg:
             break
     basic_auth = codecs.encode('oauth2:{}'.format(access_token).encode('utf-8'), 'base64').strip().decode('utf-8')
@@ -67,14 +60,7 @@ def docker_login(url, realm, name, user, password, token_url=None, use_keyring=T
     dockercfg['auths'][url] = {'auth': basic_auth,
                                'email': 'no-mail-required@example.org'}
     for path in config_paths:
-        with Action('Storing Docker client configuration in {}..'.format(path)):
-            os.makedirs(os.path.dirname(path), exist_ok=True)
-            with open(path, 'w') as fd:
-                if path.endswith('.dockercfg'):
-                    # old config file format
-                    json.dump(dockercfg['auths'], fd)
-                else:
-                    json.dump(dockercfg, fd)
+        pass
 
 
 def request(url, path, access_token):
