@@ -74,8 +74,6 @@ def login(obj, url, realm, name, user, password):
         config['url'] = url
 
     os.makedirs(CONFIG_DIR_PATH, exist_ok=True)
-    with open(CONFIG_FILE_PATH, 'w') as fd:
-        yaml.dump(config, fd)
 
     docker_login(url, realm, name, user, password, prompt=True)
 
