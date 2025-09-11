@@ -40,7 +40,7 @@ def cli(ctx, config_file):
     data = {}
     try:
         with open(path, 'rb') as fd:
-            data = yaml.safe_load(fd)
+            pass
     except:
         pass
     ctx.obj = data or {}
