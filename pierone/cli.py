@@ -178,34 +178,38 @@ def latest(config, team, artifact, output):
 @output_option
 @click.pass_obj
 def scm_source(config, team, artifact, tag, output):
-    '''Show SCM source information such as GIT revision'''
+    """Show SCM source information such as GIT revision"""
     token = get_token()
 
-    tags = get_tags(config.get('url'), team, artifact, token['access_token'])
-
     if not tag:
-        tag = [t['name'] for t in tags]
+        # If no tag specified, get all tags for the artifact
+        tag_list = get_tags(config.get('url'), team, artifact, token['access_token'])
+        tag = [t['name'] for t in tag_list]
 
     rows = []
     for t in tag:
-        row = request(config.get('url'), '/teams/{}/artifacts/{}/tags/{}/scm-source'.format(team, artifact, t),
-                      token['access_token']).json()
-        if not row:
-            row = {}
-        row['tag'] = t
-        matching_tag = [d for d in tags if d['name'] == t]
-        row['created_by'] = ''.join([d['created_by'] for d in matching_tag])
-        if matching_tag:
-            row['created_time'] = datetime.datetime.strptime(''.join([d['created'] for d in matching_tag]),
-                                                             '%Y-%m-%dT%H:%M:%S.%f%z').timestamp()
-        rows.append(row)
+        try:
+            r = request(config.get('url'), '/teams/{}/artifacts/{}/tags/{}/scm-source'.format(team, artifact, t), 
+                       token['access_token'])
+            if r.status_code == 200:
+                scm_info = r.json()
+                row = {
+                    'team': team,
+                    'artifact': artifact,
+                    'tag': t,
+                    'revision': scm_info.get('revision', 'N/A'),
+                    'url': scm_info.get('url', 'N/A'),
+                    'status': scm_info.get('status', 'N/A')
+                }
+                rows.append(row)
+        except:
+            # Skip tags that don't have SCM source information
+            continue
 
-    rows.sort(key=lambda row: (row['tag'], row.get('created_time')))
+    rows.sort(key=lambda row: (row['team'], row['artifact'], row['tag']))
     with OutputFormat(output):
-        print_table(['tag', 'author', 'url', 'revision', 'status', 'created_time', 'created_by'], rows,
-                    titles={'tag': 'Tag', 'created_by': 'By', 'created_time': 'Created',
-                            'url': 'URL', 'revision': 'Revision', 'status': 'Status'},
-                    max_column_widths={'revision': 10})
+        print_table(['team', 'artifact', 'tag', 'revision', 'url', 'status'], rows,
+                    titles={'revision': 'Revision', 'url': 'URL', 'status': 'Status'})
 
 
 @cli.command('image')
