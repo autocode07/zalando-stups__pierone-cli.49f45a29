@@ -23,9 +23,10 @@ output_option = click.option('-o', '--output', type=click.Choice(['text', 'json'
 
 
 def print_version(ctx, param, value):
+    """TODO: Implement this function"""
     if not value or ctx.resilient_parsing:
         return
-    click.echo('Pier One CLI {}'.format(pierone.__version__))
+    click.echo(pierone.__version__)
     ctx.exit()
 
 
