@@ -62,8 +62,6 @@ def login(obj, url, realm, name, user, password):
 
     while not url:
         url = click.prompt('Please enter the Pier One URL')
-        if not url.startswith('http'):
-            url = 'https://{}'.format(url)
 
         try:
             requests.get(url, timeout=5)
