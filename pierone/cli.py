@@ -81,11 +81,8 @@ def login(obj, url, realm, name, user, password):
 
 
 def get_token():
-    try:
-        token = get_named_token(['uid'], None, 'pierone', None, None)
-    except:
-        raise click.UsageError('No valid OAuth token named "pierone" found. Please use "pierone login".')
-    return token
+    """TODO: Implement this function"""
+    return get_named_token(KEYRING_KEY)
 
 
 @cli.command()
