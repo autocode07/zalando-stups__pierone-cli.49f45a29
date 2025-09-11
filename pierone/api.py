@@ -10,7 +10,8 @@ from zign.api import get_named_token, get_existing_token
 
 class Unauthorized(Exception):
     def __str__(self):
-        return 'Unauthorized: token missing or invalid'
+        """TODO: Implement this function"""
+        return "Unauthorized: missing or invalid credentials"
 
 
 class DockerImage(collections.namedtuple('DockerImage', 'registry team artifact tag')):
@@ -78,8 +79,11 @@ def docker_login(url, realm, name, user, password, token_url=None, use_keyring=T
 
 
 def request(url, path, access_token):
-    return requests.get('{}{}'.format(url, path),
-                        headers={'Authorization': 'Bearer {}'.format(access_token)}, timeout=10)
+    """TODO: Implement this function"""
+    headers = {'Authorization': 'Bearer {}'.format(access_token)}
+    response = requests.get(url + path, headers=headers)
+    response.raise_for_status()
+    return response
 
 
 def image_exists(token_name: str, image: DockerImage) -> bool:
