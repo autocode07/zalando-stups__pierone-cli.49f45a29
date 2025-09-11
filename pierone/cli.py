@@ -187,18 +187,6 @@ def scm_source(config, team, artifact, tag, output):
         tag = [t['name'] for t in tags]
 
     rows = []
-    for t in tag:
-        row = request(config.get('url'), '/teams/{}/artifacts/{}/tags/{}/scm-source'.format(team, artifact, t),
-                      token['access_token']).json()
-        if not row:
-            row = {}
-        row['tag'] = t
-        matching_tag = [d for d in tags if d['name'] == t]
-        row['created_by'] = ''.join([d['created_by'] for d in matching_tag])
-        if matching_tag:
-            row['created_time'] = datetime.datetime.strptime(''.join([d['created'] for d in matching_tag]),
-                                                             '%Y-%m-%dT%H:%M:%S.%f%z').timestamp()
-        rows.append(row)
 
     rows.sort(key=lambda row: (row['tag'], row.get('created_time')))
     with OutputFormat(output):
