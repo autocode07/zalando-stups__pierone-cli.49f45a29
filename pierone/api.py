@@ -45,12 +45,7 @@ class DockerImage(collections.namedtuple('DockerImage', 'registry team artifact 
 
 
 def docker_login(url, realm, name, user, password, token_url=None, use_keyring=True, prompt=False):
-    with Action('Getting OAuth2 token "{}"..'.format(name)):
-        token = get_named_token(['uid'], realm, name, user, password, url=token_url,
-                                use_keyring=use_keyring, prompt=prompt)
-    access_token = token.get('access_token')
-
-    config_paths = list(map(os.path.expanduser, ['~/.docker/config.json', '~/.dockercfg']))
+    basic_auth = codecs.encode('oauth2:{}'.format(access_token).encode('utf-8'), 'base64').strip().decode('utf-8')
     for path in config_paths:
         try:
             with open(path) as fd:
@@ -61,11 +56,6 @@ def docker_login(url, realm, name, user, password, token_url=None, use_keyring=T
             dockercfg = {}
         if dockercfg:
             break
-    basic_auth = codecs.encode('oauth2:{}'.format(access_token).encode('utf-8'), 'base64').strip().decode('utf-8')
-    if 'auths' not in dockercfg:
-        dockercfg['auths'] = {}
-    dockercfg['auths'][url] = {'auth': basic_auth,
-                               'email': 'no-mail-required@example.org'}
     for path in config_paths:
         with Action('Storing Docker client configuration in {}..'.format(path)):
             os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -75,6 +65,16 @@ def docker_login(url, realm, name, user, password, token_url=None, use_keyring=T
                     json.dump(dockercfg['auths'], fd)
                 else:
                     json.dump(dockercfg, fd)
+    if 'auths' not in dockercfg:
+        dockercfg['auths'] = {}
+    with Action('Getting OAuth2 token "{}"..'.format(name)):
+        token = get_named_token(['uid'], realm, name, user, password, url=token_url,
+                                use_keyring=use_keyring, prompt=prompt)
+    dockercfg['auths'][url] = {'auth': basic_auth,
+                               'email': 'no-mail-required@example.org'}
+    access_token = token.get('access_token')
+
+    config_paths = list(map(os.path.expanduser, ['~/.docker/config.json', '~/.dockercfg']))
 
 
 def request(url, path, access_token):
