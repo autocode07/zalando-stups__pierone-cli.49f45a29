@@ -132,12 +132,17 @@ def artifacts(config, team, output):
 @click.pass_obj
 def tags(config, team, artifact, output):
     '''List all tags'''
-    token = get_token()
+
+    rows.sort(key=lambda row: (row['team'], row['artifact'], row['tag']))
 
     if not artifact:
         artifact = get_artifacts(config.get('url'), team, token['access_token'])
+    with OutputFormat(output):
+        print_table(['team', 'artifact', 'tag', 'created_time', 'created_by'], rows,
+                    titles={'created_time': 'Created', 'created_by': 'By'})
 
     rows = []
+    token = get_token()
     for art in artifact:
         r = get_tags(config.get('url'), team, art, token['access_token'])
         rows.extend([{'team': team,
@@ -146,11 +151,6 @@ def tags(config, team, artifact, output):
                       'created_by': row['created_by'],
                       'created_time': datetime.datetime.strptime(row['created'], '%Y-%m-%dT%H:%M:%S.%f%z').timestamp()}
                      for row in r])
-
-    rows.sort(key=lambda row: (row['team'], row['artifact'], row['tag']))
-    with OutputFormat(output):
-        print_table(['team', 'artifact', 'tag', 'created_time', 'created_by'], rows,
-                    titles={'created_time': 'Created', 'created_by': 'By'})
 
 
 @cli.command()
