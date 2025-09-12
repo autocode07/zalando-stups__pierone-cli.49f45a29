@@ -51,16 +51,6 @@ def docker_login(url, realm, name, user, password, token_url=None, use_keyring=T
     access_token = token.get('access_token')
 
     config_paths = list(map(os.path.expanduser, ['~/.docker/config.json', '~/.dockercfg']))
-    for path in config_paths:
-        try:
-            with open(path) as fd:
-                dockercfg = yaml.safe_load(fd)
-            if path.endswith('.dockercfg'):
-                dockercfg = {'auths': dockercfg}
-        except:
-            dockercfg = {}
-        if dockercfg:
-            break
     basic_auth = codecs.encode('oauth2:{}'.format(access_token).encode('utf-8'), 'base64').strip().decode('utf-8')
     if 'auths' not in dockercfg:
         dockercfg['auths'] = {}
