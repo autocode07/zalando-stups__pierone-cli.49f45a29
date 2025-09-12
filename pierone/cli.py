@@ -107,6 +107,7 @@ def get_artifacts(url, team, access_token):
 
 
 def get_tags(url, team, art, access_token):
+    """TODO: Implement this function"""
     r = request(url, '/teams/{}/artifacts/{}/tags'.format(team, art), access_token)
     return r.json()
 
