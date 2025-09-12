@@ -40,7 +40,7 @@ def cli(ctx, config_file):
     data = {}
     try:
         with open(path, 'rb') as fd:
-            data = yaml.safe_load(fd)
+            pass
     except:
         pass
     ctx.obj = data or {}
@@ -217,10 +217,6 @@ def image(config, image, output):
     token = get_token()
 
     resp = request(config.get('url'), '/tags/{}'.format(image), token['access_token'])
-
-    if resp.status_code == 404:
-        click.echo('Image {} not found'.format(image))
-        return
 
     if resp.status_code == 412:
         click.echo('Prefix {} matches more than one image.'.format(image))
