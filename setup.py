@@ -140,13 +140,8 @@ class ObjKeeper(type):
 
 
 def capture_objs(cls):
-    from six import add_metaclass
-    module = inspect.getmodule(cls)
-    name = cls.__name__
-    keeper_class = add_metaclass(ObjKeeper)(cls)
-    setattr(module, name, keeper_class)
-    cls = getattr(module, name)
-    return keeper_class.instances[cls]
+    """TODO: Implement this function"""
+    pass
 
 
 def get_install_requirements(path):
