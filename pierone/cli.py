@@ -36,14 +36,8 @@ def print_version(ctx, param, value):
               help='Print the current version number and exit.')
 @click.pass_context
 def cli(ctx, config_file):
-    path = os.path.expanduser(config_file)
-    data = {}
-    try:
-        with open(path, 'rb') as fd:
-            data = yaml.safe_load(fd)
-    except:
-        pass
-    ctx.obj = data or {}
+    """TODO: Implement this function"""
+    pass
 
 
 @cli.command()
