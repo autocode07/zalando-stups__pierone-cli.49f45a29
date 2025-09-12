@@ -160,15 +160,18 @@ def tags(config, team, artifact, output):
 @click.pass_obj
 def latest(config, team, artifact, output):
     '''Get latest tag/version of a specific artifact'''
-    # validate that the token exists!
-    get_token()
-
-    registry = config.get('url')
-    if registry.startswith('https://'):
-        registry = registry[8:]
-    image = DockerImage(registry=registry, team=team, artifact=artifact, tag=None)
-
-    print(get_latest_tag('pierone', image))
+    token = get_token()
+    
+    latest_tag = get_latest_tag(config.get('url'), team, artifact, token['access_token'])
+    
+    if latest_tag:
+        rows = [{'team': team, 'artifact': artifact, 'latest_tag': latest_tag}]
+    else:
+        rows = []
+    
+    with OutputFormat(output):
+        print_table(['team', 'artifact', 'latest_tag'], rows,
+                    titles={'latest_tag': 'Latest Tag'})
 
 
 @cli.command('scm-source')
