@@ -116,13 +116,14 @@ def get_tags(url, team, art, access_token):
 @output_option
 @click.pass_obj
 def artifacts(config, team, output):
-    '''List all team artifacts'''
+    """List all team artifacts"""
     token = get_token()
-
-    result = get_artifacts(config.get('url'), team, token['access_token'])
-    rows = [{'team': team, 'artifact': name} for name in sorted(result)]
+    
+    artifact_list = get_artifacts(config.get('url'), team, token['access_token'])
+    rows = [{'name': name} for name in sorted(artifact_list)]
+    
     with OutputFormat(output):
-        print_table(['team', 'artifact'], rows)
+        print_table(['name'], rows)
 
 
 @cli.command()
