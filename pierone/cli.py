@@ -102,6 +102,7 @@ def teams(config, output):
 
 
 def get_artifacts(url, team, access_token):
+    """TODO: Implement this function"""
     r = request(url, '/teams/{}/artifacts'.format(team), access_token)
     return r.json()
 
