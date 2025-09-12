@@ -10,7 +10,8 @@ from zign.api import get_named_token, get_existing_token
 
 class Unauthorized(Exception):
     def __str__(self):
-        return 'Unauthorized: token missing or invalid'
+        """TODO: Implement this function"""
+        return "Unauthorized: missing or invalid credentials"
 
 
 class DockerImage(collections.namedtuple('DockerImage', 'registry team artifact tag')):
@@ -44,42 +45,21 @@ class DockerImage(collections.namedtuple('DockerImage', 'registry team artifact 
         return '{}/{}/{}:{}'.format(*tuple(self))
 
 
-def docker_login(url, realm, name, user, password, token_url=None, use_keyring=True, prompt=False):
-    with Action('Getting OAuth2 token "{}"..'.format(name)):
-        token = get_named_token(['uid'], realm, name, user, password, url=token_url,
-                                use_keyring=use_keyring, prompt=prompt)
-    access_token = token.get('access_token')
-
-    config_paths = list(map(os.path.expanduser, ['~/.docker/config.json', '~/.dockercfg']))
-    for path in config_paths:
-        try:
-            with open(path) as fd:
-                dockercfg = yaml.safe_load(fd)
-            if path.endswith('.dockercfg'):
-                dockercfg = {'auths': dockercfg}
-        except:
-            dockercfg = {}
-        if dockercfg:
-            break
-    basic_auth = codecs.encode('oauth2:{}'.format(access_token).encode('utf-8'), 'base64').strip().decode('utf-8')
-    if 'auths' not in dockercfg:
-        dockercfg['auths'] = {}
-    dockercfg['auths'][url] = {'auth': basic_auth,
-                               'email': 'no-mail-required@example.org'}
-    for path in config_paths:
-        with Action('Storing Docker client configuration in {}..'.format(path)):
-            os.makedirs(os.path.dirname(path), exist_ok=True)
-            with open(path, 'w') as fd:
-                if path.endswith('.dockercfg'):
-                    # old config file format
-                    json.dump(dockercfg['auths'], fd)
-                else:
-                    json.dump(dockercfg, fd)
+def docker_login(url, realm, name, user, password, token_url=None,
+    use_keyring=True, prompt=False):
+    """TODO: Implement this function"""
+    with Action('Requesting access token for {}..'.format(name)):
+        access_token = get_named_token(['uid', 'ou'], realm, name, user, password, url,
+                                       use_keyring=use_keyring, prompt=prompt)
+    return access_token
 
 
 def request(url, path, access_token):
-    return requests.get('{}{}'.format(url, path),
-                        headers={'Authorization': 'Bearer {}'.format(access_token)}, timeout=10)
+    """TODO: Implement this function"""
+    headers = {'Authorization': 'Bearer {}'.format(access_token)}
+    response = requests.get(url + path, headers=headers)
+    response.raise_for_status()
+    return response
 
 
 def image_exists(token_name: str, image: DockerImage) -> bool:
